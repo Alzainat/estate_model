@@ -1,0 +1,55 @@
+<odoo>
+    <!-- Root menu for Estate -->
+    <menuitem id="menu_estate_root" name="Estate"/>
+
+    <!-- Window action for Properties -->
+    <record id="action_estate_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">estate.property</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_estate_property_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first property
+            </p>
+        </field>
+    </record>
+
+    <!-- Properties menu under Estate -->
+    <menuitem id="menu_estate_property"
+              name="Properties"
+              parent="menu_estate_root"
+              action="action_estate_property"/>
+
+    <!-- Action for Property Tags -->
+    <record id="action_estate_property_tag" model="ir.actions.act_window">
+        <field name="name">Property Tags</field>
+        <field name="res_model">estate.property.tag</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Property Tags menu -->
+    <menuitem id="menu_estate_tag_root"
+              name="Property Tags"
+              parent="menu_estate_root"
+              action="action_estate_property_tag"/>
+
+    <!-- Action to open Offers -->
+    <record id="action_estate_offer" model="ir.actions.act_window">
+        <field name="name">Property Offers</field>
+        <field name="res_model">estate.property.offer</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create property offers here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Offers Menu under Estate -->
+    <menuitem id="menu_estate_offer"
+              name="Offers"
+              parent="menu_estate_root"
+              action="action_estate_offer"
+              sequence="20"/>
+</odoo>

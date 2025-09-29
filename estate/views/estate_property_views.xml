@@ -1,0 +1,175 @@
+<odoo>
+<!-- Kanban View -->
+    <record id="view_estate_property_kanban" model="ir.ui.view">
+    <field name="name">estate.property.kanban</field>
+    <field name="model">estate.property</field>
+    <field name="arch" type="xml">
+        <kanban default_group_by="property_type_id" draggable="false">
+            <field name="name"/>
+            <field name="expected_price"/>
+            <field name="best_price"/>
+            <field name="selling_price"/>
+            <field name="state"/>
+            <field name="tag_ids"/>
+
+            <templates>
+                <t t-name="kanban-box">
+                    <div class="oe_kanban_card">
+                        <strong t-esc="record.name.value"/>
+                        <div>
+                            <small>Expected: </small>
+                            <span t-esc="record.expected_price.value"/>
+                        </div>
+                        <div t-if="record.state.value === 'offer_received'">
+                            <small>Best: </small>
+                            <span t-esc="record.best_price.value"/>
+                        </div>
+                        <div t-if="record.state.value === 'offer_accepted'">
+                            <small>Selling: </small>
+                            <span t-esc="record.selling_price.value"/>
+                        </div>
+                        <div>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </div>
+                    </div>
+                </t>
+            </templates>
+        </kanban>
+    </field>
+</record>
+
+    <!-- List (Tree) View -->
+    <record id="view_estate_property_list" model="ir.ui.view">
+        <field name="name">estate.property.tree</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <list string="Properties">
+                <field name="name"/>
+                <field name="bedrooms"/>
+                <field name="living_area"/>
+                <field name="garden_area"/>
+                <field name="total_area"/>
+                <field name="expected_price"/>
+                <field name="selling_price"/>
+                <field name="best_price"/>
+                <field name="state"/>
+                <field name="property_type_id"/>
+                <field name="tag_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_estate_property_form" model="ir.ui.view">
+        <field name="name">estate.property.form</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <form string="Property">
+                <sheet>
+                    <field name="state" widget="statusbar"
+                       statusbar_visible="new,offer_received,offer_accepted,sold,cancelled"/>
+                    <!-- General Information -->
+                    <group string="General">
+                        <field name="name"/>
+                        <field name="expected_price"/>
+                        <field name="selling_price"/>
+                        <field name="best_price" readonly="1"/>
+                        <field name="bedrooms"/>
+                        <field name="postcode"/>
+                        <field name="date_availability" optional="show" invisible="1"/>
+                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                        <field name="property_type_id" options="{'no_create': True, 'no_edit': True}"/>
+                    </group>
+
+                    <!-- Notebook Pages -->
+                    <notebook>
+                        <page string="Area">
+                            <group>
+                                <field name="living_area"/>
+                                <field name="garden_area" modifiers='{"invisible": [["garden","=", false]]}'/>
+                                <field name="total_area" readonly="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Features">
+                            <group>
+                                <field name="facades"/>
+                                <field name="garage"/>
+                                <field name="garden"/>
+                                <field name="garden_orientation" modifiers='{"invisible": [["garden","=", false]]}'/>
+
+                                <button name="action_cancel" type="object" string="Cancel" class="btn-warning"
+                                        modifiers='{"invisible": [["state","in", ["sold","cancelled"]]]}'/>
+                                <button name="action_sold" type="object" string="Sold" class="btn-success"
+                                        modifiers='{"invisible": [["state","in", ["sold","cancelled"]]]}'/>
+                            </group>
+                        </page>
+
+                        <page string="Offers">
+                            <!-- One2many of offers -->
+                            <field name="offer_ids" modifiers='{"readonly":[["state","in", ["offer_accepted","sold","cancelled"]]]}'>
+                                <list editable="bottom">
+                                    <field name="partner_id"/>
+                                    <field name="price"/>
+                                    <field name="status"/>
+                                          decoration-success="state=='offer_received'"
+                                          decoration-bold="state=='offer_accepted'"
+                                          decoration-muted="state=='sold'">
+
+                                    <field name="validity"/>
+                                    <field name="date_deadline"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Sales">
+                            <group>
+                                <field name="buyer_id"/>
+                                <field name="salesperson_id"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_estate_property_search" model="ir.ui.view">
+    <field name="name">estate.property.search</field>
+    <field name="model">estate.property</field>
+    <field name="arch" type="xml">
+        <search string="Properties">
+            <field name="name"/>
+            <field name="bedrooms"/>
+            <field name="state"/>
+
+            <!-- Filter for available properties -->
+            <filter name="available" string="Available"
+                    domain="[('state','in',['new','offer_received'])]"/>
+
+            <!-- Living area >= filter -->
+            <filter name="living_area_min" string="Min Living Area"
+                    domain="[('living_area','>=',context.get('living_area_min',0))]"
+                    context="{'living_area_min': 0}"
+                    help="Filter properties with living area greater than or equal to the value"/>
+
+            <group expand="1" string="Group By">
+                <filter string="State" name="group_state" context="{'group_by':'state'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+    <!-- Action -->
+    <record id="action_estate_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">estate.property</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_estate_property_kanban"/>
+        <field name="search_view_id" ref="view_estate_property_search"/>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_estate_root" name="Estate"/>
+    <menuitem id="menu_estate_property" name="Properties" parent="menu_estate_root" action="action_estate_property"/>
+</odoo>
